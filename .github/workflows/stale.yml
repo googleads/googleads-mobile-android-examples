@@ -1,0 +1,62 @@
+# Marks and closes inactive GitHub issues automatically.
+name: Close stale issues
+
+on:
+  schedule:
+    # Run daily at 01:30 UTC.
+    - cron: '30 1 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: read
+
+    steps:
+      - name: Close issues awaiting customer reply (10 days)
+        uses: actions/stale@v10
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          only-labels: 'needs-more-info'
+          days-before-issue-stale: 7
+          days-before-issue-close: 3
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          operations-per-run: 100
+          stale-issue-label: 'stale'
+          close-issue-reason: 'not_planned'
+          remove-stale-when-updated: true
+          labels-to-remove-when-unstale: 'needs-more-info,stale'
+          exempt-issue-labels: 'tracked,pinned,Feature Requests,enhancement'
+          stale-issue-message: >
+            This issue has been marked as stale because we requested more
+            information and have not received a reply in 7 days. It will be
+            closed in 3 days if no further activity occurs.
+          close-issue-message: >
+            Closing this issue because no reply was received within 10 days.
+            If you are still experiencing this on the latest SDK release,
+            please open a new issue with updated details.
+
+      - name: Close inactive issues (365 days)
+        uses: actions/stale@v10
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          days-before-issue-stale: 355
+          days-before-issue-close: 10
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          operations-per-run: 100
+          stale-issue-label: 'stale'
+          close-issue-reason: 'not_planned'
+          remove-stale-when-updated: true
+          exempt-issue-labels: 'tracked,pinned,Feature Requests,enhancement'
+          stale-issue-message: >
+            This issue has been marked as stale because it has had no activity
+            for 355 days. It will be closed in 10 days if no further activity
+            occurs.
+          close-issue-message: >
+            Closing this issue due to inactivity (365 days). If this still
+            occurs on the latest SDK release, please open a new issue with
+            updated reproduction steps.
